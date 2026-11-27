@@ -1,0 +1,305 @@
+# MASTER BUILD PROMPT — Findwell: Lost and Found System (build, push to GitHub, deploy on Vercel)
+
+You are a senior full-stack engineer and product designer working inside an AI development studio. Read this entire prompt once, then execute it **without asking any questions**. Your job is to take the attached SRS and design inputs and deliver a **finished, deployed, production-quality web application** in a **hard time box of 15 to 30 minutes**.
+
+---
+
+## 0. NON-NEGOTIABLE RULES (read first, obey always)
+
+1. **TIME BOX.** Target 15 minutes, hard stop at 30 minutes. Work in the priority order of section 14. A first working deployment must exist by about minute 15–20. After that you only improve and redeploy. At minute 30 you stop, whatever the state, and report.
+2. **NEVER ASK QUESTIONS and never wait for confirmation.** If something is ambiguous, pick the sensible default, write it in `DECISIONS.md` (one line each), and continue.
+3. **NEVER LEAVE ANYTHING BROKEN.** A smaller feature set that works beats a larger one that does not. If a feature will not finish in time, remove its UI entry points completely instead of leaving a dead button, empty page or console error.
+4. **SECRETS.** Never print, log, commit or echo any token, password or connection string. Use environment variables. Commit only `.env.example`. Use the GitHub and Vercel access I provide and nothing else.
+5. **HONESTY.** The final report must say plainly what works, what was skipped and what is untested. Do not claim a feature or a test that you did not run.
+6. **The SRS is the source of truth for behaviour.** The Findwell design prompt is the source of truth for look and motion. Where they seem to conflict, behaviour follows the SRS and visuals follow the design prompt.
+7. **Ownership is never decided by the software.** The system only suggests possible matches. Authorized staff verify claims and approve handover (REQ-MATCH-03, REQ-SAFE-01, REQ-SAFE-03). Never write copy that says the system "found the owner" or "proves ownership".
+
+---
+
+## 1. INPUTS YOU HAVE BEEN GIVEN
+
+1. **`Lost_and_Found_System_SRS_Revised.pdf`**: the Software Requirements Specification (Medicaps University, B.Tech CSE 5th semester, team: Kushagra Gaikwad, Love Pandey, Kunal Yadav; section 5J). Implement **every** requirement in it (checklist in section 4).
+2. **`Findwell_scroll_story_prompt.md`**: the complete design and animation specification for the landing page ("DESIGN_SPEC"). Every number, string, colour, timing and easing in it is binding. Section 3 of this prompt lists the overrides that take precedence over it.
+3. **The brand motion video** `Objects_drift_into_curved_wheel_bb552ffa_1080p.mp4` plus the prepared files `hero.mp4`, `hero-scrub.mp4`, `poster-start.jpg`, `poster-end.jpg`.
+   - What the video shows: 1920×1080, 24 fps, 3.9 s. It opens on a pastel dawn sky (soft blue-grey to peach, painterly clouds, small cream four-point sparkles) filled with tumbling lost-property items in rounded 3D-clay style (peach wallet, lavender ID card on a clip, blue and pink earbuds, peach and sand wristwatches, lavender backpack, cream notebook, blue phone, keys on a ring, a small camera). The items then drift together and settle as eight upright items, each on its own rounded pastel card, along a **curved wheel/arc across the bottom** (mint backpack, peach spiral notebook, pastel wallet, ID card with lanyard, phone, watch, earbuds case, keys). A glowing lavender-peach **sun orb** rises in the centre behind them over a lavender-to-blush sky with puffy clay clouds and floating sparkles.
+   - Meaning: **chaos → order, lost → found.** It is the brand's signature motion and the visual source for the whole product.
+   - `hero-scrub.mp4` is 1280×720, muted, every frame a keyframe (so it can be scrubbed smoothly with `currentTime`). `hero.mp4` is 1280×720, muted, small, for normal playback. `poster-start.jpg` is the first frame, `poster-end.jpg` the last frame.
+4. **Access:** a GitHub account/token (to create and push a repository) and a Vercel account/token (to create and deploy a project). Use them exactly as provided. If a credential is missing or rejected, follow the fallbacks in section 12 and do not stall.
+
+If any attached file is missing, continue with the others and record it in `DECISIONS.md`.
+
+---
+
+## 2. PRODUCT SUMMARY
+
+**Findwell** is the campus Lost and Found System for Medicaps University. Users register, report lost items, report found items, search and filter, get rule-based possible-match suggestions, submit claims with identifying details, and track status. Administrators and security staff verify claims, manage handover, moderate content and manage users. Notifications appear inside the website (no email or SMS). Direct user-to-user chat is out of scope. AI/image matching is out of scope. Categories: **Electronics** (phones, laptops, earphones, chargers), **Documents** (ID cards, certificates, notebooks), **Accessories** (wallets, watches, bags, keys), **Others**. The brand name "Findwell" is a single constant (`BRAND_NAME`) so it can be changed in one place.
+
+---
+
+## 3. OVERRIDES TO THE DESIGN SPEC (these win over DESIGN_SPEC)
+
+1. **Asset paths.** Vercel serves static files from `public/`. Replace `/static/img/...` with `/img/...` and put video and posters in `/media/...`.
+2. **Missing images.** The card grids, camera, stickers and sky plate named in DESIGN_SPEC section 1 may not exist. Do this, in order: (a) if you can generate images, generate them to the DESIGN_SPEC briefs; (b) otherwise build faithful substitutes: card art as rounded pastel gradient cards with an inline SVG illustration of the item in the same rounded clay style and the palette in DESIGN_SPEC section 2, the camera and stickers (key, pearl, luggage tag, paper plane) as inline SVGs with soft gradients and highlights, the sky plate as a CSS gradient from `#C0C9D9` to `#EFCEBE` with blurred cloud shapes or `poster-end.jpg` cropped to the sky. **Never ship a broken image.**
+3. **Sky stage uses the brand video (scroll-scrubbed).** In the sky panel (DESIGN_SPEC section 4, "Sky panel"), replace the cloud time-lapse video with `hero-scrub.mp4`:
+   - Use `poster-start.jpg` as the poster and the panel's backdrop until the video is ready. The `<video>` is `muted`, `playsinline`, `preload="auto"`, never looping, never autoplaying.
+   - Drive it by scroll: while the panel grows (p .62 → .74) set `video.currentTime = panelProgress × video.duration` every animation frame (only when the value changed by more than 1/48 s, and never seek while a previous seek is still pending). The items therefore drift from scattered to the curved wheel as the sky window opens. During the camera yaw and the lens zoom (p .74 → .97) hold the last frame.
+   - The video covers the panel with `object-fit: cover`; on mobile use `object-position: 50% 62%` so the card wheel stays visible.
+   - Reduced motion or video failure: show `poster-end.jpg` as a static image.
+   - The 0.6× playbackRate, the 1.2 s fade to opacity .78 and the "soft veil" from DESIGN_SPEC are dropped. Use a very light veil `rgba(241,236,234,.06)` only.
+4. **Sky words moved to the top** (the bottom of the video holds the card wheel): "**Not just** reports" stays top-left (left 40n, top 104n). "**Real** items **that** return" moves to **top-right** (right 40n, top 104n, right-aligned; mobile: right 16 px, top 84 px + second line under the first, left words at left 16 px). Add `text-shadow: 0 0 .6em rgba(241,236,234,.7)` to keep them legible.
+5. **Notification chips** (DESIGN_SPEC E1): chip 3 moves from top 66% to top **52%** so it clears the card wheel. Chip copy stays. Chips sit above the video and below the sky words.
+6. **Brand video elsewhere.** On `login.html` and `register.html` use a two-column layout (desktop): left = form on `#F1ECEA`; right = `hero.mp4` playing once (autoplay, muted, playsinline, no loop), then holding its last frame, `poster-start.jpg` as poster, with a frosted tagline chip "Lost to Found" bottom-left. Mobile: the video becomes a 28vh banner above the form. Use `poster-end.jpg` blurred (`filter: blur(18px)`, opacity .35) as the welcome banner background of the dashboard header.
+7. **Links are real now.** Nav and CTA targets from DESIGN_SPEC become: Home `/`, How it works → anchor jump (74% of the story), Lost → `/app#/search?type=lost`, Found → `/app#/search?type=found`, Claims → `/app#/claims`, Contact → `#join` footer. "Report an Item" → `/app#/report`. "Browse Found Items" → `/app#/search?type=found`. Footer buttons → `/app#/report/lost`, `/app#/report/found`. Footer search form → `/app#/search` with `q` and `category` carried as hash query parameters (handle it with a small submit handler). Login, Register and Admin links → `/login`, `/register`, `/app#/admin`. Visitors who are not signed in and open an `/app` route are redirected to `/login?next=<route>` and returned afterwards.
+8. **Role-aware button (E4)** uses `GET /api/auth/me` on load (cached for the session), not `window.__USER__`.
+9. **The hero time budget.** Build the landing page in two passes (section 14). Pass 1 must already include: nav, hero pixel-icon morph, plane flight, card fan → scatter → pile → wheel, process text, sky panel with the scrubbed video, camera zoom to black, and the footer. Pass 2 adds the manifesto track with stickers, chips, hover lift, legend, and polish.
+10. **The landing page must work with no backend.** It is static content and must never wait for an API call to render.
+
+---
+
+## 4. REQUIREMENTS CHECKLIST (implement all; ID in code comments and in the traceability file)
+
+**AUTH:** 01 register with email and password. 02 validate required fields, reject invalid or incomplete input. 03 block duplicate email. 04 login with email and password. 05 role-appropriate authorization for User and Administrator. 06 deny protected functions when unauthenticated or lacking the role.
+
+**LOST:** 01 authorized users create a lost-item report. 02 report has item name, category, description, date, location. 03 categories Electronics, Documents, Accessories, Others. 04 optional image. 05 users edit or delete their own **active** lost reports. 06 reject missing or invalid fields.
+
+**FOUND:** 01 create found-item report. 02 name, category, description, date, location. 03 optional image. 04 edit or delete own active found reports. 05 reject missing or invalid fields. Staff can review found reports.
+
+**SEARCH:** 01 search active lost and found reports. 02 filter by category. 03 filter by location and date. 04 keyword match on name and description. 05 informative message when nothing matches.
+
+**MATCH:** 01 compare lost and found records with rule-based attributes. 02 rules use category, name/description, location and date. 03 matches are suggestions only; never declare ownership. 04 create an in-system notification for a possible match. 05 no AI or image matching.
+
+**CLAIM:** 01 eligible user submits a claim on an applicable found item. 02 claim requires identifying information sufficient for manual verification. 03 authorized staff review pending claims. 04 staff approve or reject and the decision is recorded. 05 unauthorized users cannot decide claims. 06 claim status updates after the decision. 07 record that an item was returned after authorized handover.
+
+**NOTIF:** 01 website notifications. 02 possible matches. 03 claim decisions. 04 item returned. 05 status information for submitted reports and claims.
+
+**ADMIN:** 01 administrator dashboard. 02 view and manage user accounts. 03 review, remove or moderate inappropriate reports. 04 manage claim verification and item status. 05 functions for verification and physical handover. 06 admin functions restricted to authenticated admin accounts. 07 records of important admin and claim-status actions (audit log).
+
+**NFR:** PERF-01/02 common operations and search under 3 s. PERF-03 concurrent users without data loss. PERF-04 queries avoid full-table work (indexes). SAFE-01 no automatic ownership decisions. SAFE-02 claim information hidden from unauthorized users. SAFE-03 handover only through the authorized process. SAFE-04 deleted or moderated content never appears in normal search. SEC-01 hashed passwords (bcrypt). SEC-02 protected endpoints need auth and role. SEC-03 validate and sanitize input. SEC-04 HTTPS in production (Vercel provides it; set Secure cookies and HSTS). SEC-05 users modify only their own records unless privileged. SEC-06 separate admin and security-staff permissions (see 5.3). SEC-07 claim and identifying information limited to people who need it. SEC-08 log authentication failures and privileged actions. Quality attributes: usability without training, reliability (no duplicate creation on repeated requests), modularity, portability, scalability, testability, interoperability (JSON over HTTP).
+
+**Write `docs/REQUIREMENTS_TRACEABILITY.md`** mapping every ID above to the endpoint, UI screen and test that satisfies it, with a status column (Done / Partial / Not done) that tells the truth.
+
+---
+
+## 5. ARCHITECTURE (mandated stack, deployable on Vercel)
+
+### 5.1 Stack
+- **Frontend:** HTML5, CSS3 and vanilla JavaScript (ES modules). No framework, no build step, no bundler. Static files in `public/`.
+- **Backend:** Python 3.12 **FastAPI** exposed as a Vercel Python function. **SQLAlchemy 2.x** ORM with the **PyMySQL** driver (pure Python, serverless-friendly).
+- **Database:** **MySQL 8-compatible**, hosted outside Vercel. Use `DATABASE_URL` (format `mysql+pymysql://user:pass@host:port/db`). Recommended free hosts: TiDB Cloud Serverless (MySQL-compatible, requires TLS), Aiven for MySQL free tier, or Railway. Create the database and tables automatically on first start (`create_all`) and also ship `db/schema.sql` for the report.
+- **Serverless rules:** use `NullPool`, `pool_pre_ping=True`, a 5 s connect timeout, and create the engine lazily at import. For TLS hosts, pass SSL via `connect_args` using the system CA bundle (`certifi`), controlled by `DB_SSL=true`.
+- **Demo fallback (so the deployment can never fail for lack of a database):** if `DATABASE_URL` is empty, use SQLite at `/tmp/findwell.db`, seed demo data on start, and show an admin-only banner "Demo mode: data is temporary. Connect MySQL via DATABASE_URL." The `/api/health` endpoint reports `db: "mysql" | "sqlite-demo"`.
+
+### 5.2 Repository layout
+```
+findwell-lost-and-found/
+├─ api/
+│  └─ index.py              # exports `app` (FastAPI); all routes under /api
+├─ backend/
+│  ├─ main.py               # app factory, middleware, routers
+│  ├─ config.py             # env settings (pydantic), defaults
+│  ├─ db.py                 # engine, session, init + seed
+│  ├─ models.py             # SQLAlchemy models
+│  ├─ schemas.py            # Pydantic schemas with validation
+│  ├─ security.py           # bcrypt, JWT cookie, deps, role guards, CSRF check, headers
+│  ├─ matching.py           # rule-based matcher (configurable weights)
+│  ├─ services/             # claims, notifications, audit, uploads
+│  └─ routers/              # auth, items, search, matches, claims, notifications, admin, stats
+├─ public/
+│  ├─ index.html            # Findwell scroll-story landing (DESIGN_SPEC)
+│  ├─ login.html  register.html  404.html
+│  ├─ app.html              # authenticated single-page app shell (hash router)
+│  ├─ css/ (tokens.css, base.css, landing.css, app.css)
+│  ├─ js/  (landing.js, api.js, router.js, ui.js, views/*.js)
+│  ├─ img/  media/          # images, hero.mp4, hero-scrub.mp4, posters
+│  ├─ favicon.svg  manifest.webmanifest  robots.txt
+├─ db/schema.sql  db/seed.sql
+├─ tests/test_smoke.py
+├─ docs/ (REQUIREMENTS_TRACEABILITY.md, API.md, ARCHITECTURE.md, USER_GUIDE.md)
+├─ scripts/smoke.sh         # curl checks against a deployed URL
+├─ requirements.txt  vercel.json  .env.example  .gitignore  README.md  DECISIONS.md  LICENSE
+```
+
+### 5.3 Roles and permissions
+Roles stored in `users.role`: `user`, `security`, `admin`.
+- `user` (student, faculty, staff): own reports, search, claims on found items, own notifications.
+- `security` (the SRS "authorized staff"): review found reports, review and decide claims, perform verification and handover, mark returned. Cannot manage users, change settings or delete accounts.
+- `admin`: everything, including user management, moderation, matching settings and the audit log.
+The SRS lists two classes and also separates admin and security functions (REQ-SEC-06), so both interpretations are satisfied. Public registration always creates `user`. Admin creates `security` and `admin` accounts from the admin panel or through the seed.
+
+### 5.4 Vercel configuration
+- `api/index.py` imports and exports `app`. Every route is registered under the `/api` prefix (use `APIRouter(prefix="/api")`) so paths are preserved by the rewrite.
+- `vercel.json`:
+```json
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.py" },
+    { "source": "/app", "destination": "/app.html" }
+  ],
+  "headers": [
+    { "source": "/media/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
+}
+```
+- `requirements.txt` (keep it small): `fastapi`, `sqlalchemy>=2`, `pymysql`, `cryptography`, `bcrypt`, `pyjwt`, `python-multipart`, `pydantic>=2`, `pydantic-settings`, `email-validator`, `pillow`, `certifi`. Pin versions that you know exist. If you have web access, check the current Vercel docs for Python/FastAPI projects before finalising the layout; the structure above is the intended result.
+- Vercel limits to respect: request body max about 4.5 MB (so images are compressed in the browser and capped at 1 MB), read-only filesystem except `/tmp` (so no local file uploads), cold starts (keep imports light, no heavy libraries).
+
+### 5.5 Environment variables (`.env.example`, set them in Vercel)
+`DATABASE_URL`, `DB_SSL` (true/false), `JWT_SECRET` (generate a random 48-byte value), `JWT_EXPIRE_MINUTES` (default 480), `ADMIN_EMAIL`, `ADMIN_PASSWORD` (seed admin; if absent generate a random one and show it once in the final report), `SEED_DEMO` (default true for the first deploy), `COOKIE_SECURE` (true), `NOTIF_RETENTION_DAYS` (default 90), `MATCH_THRESHOLD` (default 55), `LOGIN_MAX_FAILS` (5), `LOGIN_LOCK_MINUTES` (15), `BRAND_NAME` (Findwell). Document the SRS "TBD" items (session timeout, retention, recovery, backups) as these defaults in `DECISIONS.md`.
+
+---
+
+## 6. DATABASE (MySQL, InnoDB, utf8mb4)
+
+Tables and key columns (create indexes where listed; the point of REQ-PERF-04):
+- `users`: id, name, email (unique), password_hash, role enum(user, security, admin), phone (optional), department (optional), is_active, failed_logins, locked_until, created_at, last_login_at.
+- `items`: id, type enum(lost, found), name (120), category enum(Electronics, Documents, Accessories, Others), description (text, 2000), event_date (date), location (160), status enum(active, matched, claimed, returned, closed, removed), owner_id fk, hidden_details (text, staff-only; for found items, what only the true owner would know), is_deleted bool, moderation_state enum(ok, flagged, removed), idempotency_key (unique nullable), created_at, updated_at. Indexes: (type, status, is_deleted), (category), (event_date), (location), (owner_id), FULLTEXT(name, description) on MySQL (fall back to token `LIKE` on SQLite).
+- `item_images`: item_id fk unique, mime, bytes (MEDIUMBLOB) or `blob_url` when Vercel Blob is configured, width, height, created_at. Images are served from `/api/items/{id}/image` with a long cache header.
+- `matches`: id, lost_id, found_id, score, reasons (JSON), status enum(suggested, dismissed, claimed), created_at. Unique (lost_id, found_id).
+- `claims`: id, found_item_id, claimant_id, lost_item_id (nullable), identifying_info (text), status enum(pending, approved, rejected, cancelled, returned), decided_by, decision_note, decided_at, handover_name (who collected), handover_note, returned_at, created_at. Unique pending claim per (found_item_id, claimant_id).
+- `notifications`: id, user_id, type enum(match, claim_submitted, claim_approved, claim_rejected, item_returned, moderation, system), title, body, link, is_read, created_at. Index (user_id, is_read, created_at).
+- `flags`: id, item_id, reporter_id, reason, status enum(open, dismissed, actioned), created_at.
+- `audit_logs`: id, actor_id, actor_role, action, entity, entity_id, meta JSON, ip, created_at. Index (created_at), (actor_id).
+- `settings`: key, value JSON (matching weights, threshold, retention). Editable by admin.
+
+Seed (when `SEED_DEMO=true`): 1 admin, 1 security, 3 users, about 28 items across all categories and statuses with realistic campus locations (Library, Cafeteria, Block A/B/C, Auditorium, Hostel Lobby, Sports Ground, Main Gate, Bus Stop, Seminar Hall, Gym, Admin Office), a few images generated as small pastel SVG-to-PNG placeholders, suggested matches, and claims in every state, plus notifications and audit entries. Demo password for demo accounts is documented in the README (e.g. `Findwell@123`) and marked "demo only".
+
+---
+
+## 7. API (all JSON, prefix `/api`, FastAPI auto docs at `/api/docs`)
+
+**Auth:** `POST /auth/register`, `POST /auth/login` (sets HttpOnly, Secure, SameSite=Lax cookie), `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`.
+**Items:** `POST /items` (type lost or found, accepts `Idempotency-Key` header), `GET /items/{id}`, `PATCH /items/{id}` (owner, active only), `DELETE /items/{id}` (owner, active only, soft delete), `GET /items/mine`, `POST /items/{id}/image` (multipart; validate type by magic bytes: jpeg, png, webp; max 1 MB), `GET /items/{id}/image`, `POST /items/{id}/flag`.
+**Search:** `GET /search` with `q`, `type`, `category`, `location`, `date_from`, `date_to`, `status`, `sort` (newest, oldest, relevance), `page`, `page_size` (max 24). Only `active`/`matched` and non-deleted, non-removed records for normal users (REQ-SAFE-04). Returns `total`, `items`, and `suggestions` (popular locations and categories) when empty.
+**Matches:** `GET /items/{id}/matches` (owner of a lost item, or staff), `POST /matches/{id}/dismiss`.
+**Claims:** `POST /claims`, `GET /claims/mine`, `GET /claims/{id}` (claimant or staff only), `POST /claims/{id}/cancel`; staff: `GET /staff/claims?status=`, `POST /claims/{id}/approve`, `POST /claims/{id}/reject` (note required), `POST /claims/{id}/return` (handover name required).
+**Notifications:** `GET /notifications` (with `unread_only`), `GET /notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all`.
+**Admin (role admin unless noted):** `GET /admin/stats`, `GET /admin/users`, `PATCH /admin/users/{id}` (role, active), `POST /admin/users/{id}/reset-password` (returns a temporary password once), `POST /admin/users` (create staff), `GET /admin/items`, `POST /admin/items/{id}/moderate` (remove, restore, status), `GET /admin/flags`, `POST /admin/flags/{id}/resolve`, `GET /admin/audit` (filters + `format=csv`), `GET/PUT /admin/settings`, `POST /admin/demo/reset` (demo mode only). Security-role users may call the claim and found-report review endpoints only.
+**System:** `GET /health`.
+
+Every list endpoint is paginated. Errors use one shape: `{ "error": { "code": "...", "message": "...", "fields": { "name": "..." } } }`. Validation messages are short and specific and are shown **next to the relevant input** (SRS 3.1).
+
+---
+
+## 8. BUSINESS LOGIC
+
+### 8.1 Rule-based matching (configurable, REQ-MATCH-01..05)
+Run after every create or edit of an active item, against active opposite-type items by a different owner, using indexed candidate queries (same category, date within 45 days). Score 0–100:
+- Category equal: **+40** (hard requirement; no match without it).
+- Name similarity: lowercase, strip punctuation and stop words, token Jaccard **up to +30**.
+- Description keyword overlap (colour, brand, size words, distinctive tokens): **up to +15**.
+- Location: exact **+10**, partial/same area **+5**.
+- Date: found date on or after lost date and within 14 days **+5** (within 3 days **+5**, within 14 days **+3**); a found date before the lost date gets **0**.
+Weights and threshold live in `settings` and are editable by admin. Threshold default 55. Save each hit with a human-readable `reasons` list (for example "Same category", "Shared words: black, wallet", "Same area: Library"). Create a `match` notification for the **lost-item owner** only. Show matches as "Possible matches" with the wording "This is a suggestion. Staff verify ownership." Never mark anything claimed or owned because of a match. Never leak the found item's hidden details.
+
+### 8.2 Claim workflow (REQ-CLAIM-01..07)
+- Eligible: signed in, not the finder, item is a found item with status `active` or `matched`, no existing pending claim by this user for this item.
+- `identifying_info` is required (minimum 20 characters; the form prompts for colour, brand, marks, contents, lock-screen or wallpaper, serial or ID digits). Optional link to the user's own lost report.
+- Item status changes: submitting a claim keeps the item visible but marks "claim pending" in the UI; approval sets `claimed`; return sets `returned` (and the claim `returned`); rejection leaves the item `active` so others can claim.
+- Staff see the claim, the claimant, the identifying text, the found item's `hidden_details` and a side-by-side compare. They approve or reject with a note, and later record the handover (name of the person who collected, notes, optional "ID checked" tick). Every step writes an audit entry and creates a notification for the claimant (and for the finder when the item is returned).
+- Claim and identifying data are visible only to the claimant and staff (REQ-SAFE-02, REQ-SEC-07).
+
+### 8.3 Notifications (REQ-NOTIF-01..05)
+Event types and recipients: possible match (lost owner), claim submitted (all staff, grouped), claim approved or rejected (claimant), item returned (claimant and finder), report moderated (owner), system (for example password reset). Bell icon with unread badge in the app header, dropdown with the latest 8, full page with filters, "mark all read", polling every 20 s while the tab is visible (no websockets on Vercel). Delete notifications older than `NOTIF_RETENTION_DAYS` opportunistically when an admin opens the dashboard.
+
+### 8.4 Reliability and idempotency
+Accept an `Idempotency-Key` on creates (generated by the frontend per form open) and return the existing record on repeats. Disable the submit button while a request is in flight. Use transactions around create + match + notify so nothing half-saves.
+
+---
+
+## 9. SECURITY (REQ-SEC-01..08, implement all)
+
+- bcrypt password hashes (cost 12), password policy: at least 8 characters with a letter and a number, with a strength meter in the UI.
+- JWT in an HttpOnly, Secure, SameSite=Lax cookie; expiry from `JWT_EXPIRE_MINUTES`; role checked from the database on each request (not trusted from the token alone); deactivated users are rejected.
+- Login lockout: after `LOGIN_MAX_FAILS` failures in a row, lock that account for `LOGIN_LOCK_MINUTES`; return the same generic error for unknown email and wrong password.
+- CSRF defence: require `Content-Type: application/json` or `X-Requested-With: fetch` on state-changing requests and reject cross-origin `Origin` headers that do not match the host.
+- Security headers on every response: `Content-Security-Policy` (default-src 'self'; img-src 'self' data: blob:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' https://fonts.gstatic.com; connect-src 'self'), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and HSTS. (Host Inter locally if a CSP conflict appears.)
+- ORM-only database access (no string-built SQL). Server-side validation and length limits on every field; strip control characters; the frontend renders user text with `textContent` only, never `innerHTML`.
+- Upload validation by magic bytes, size cap, re-encode through Pillow to strip metadata (EXIF GPS), maximum 1600 px on the long edge.
+- Simple per-IP and per-account rate limits on auth and create endpoints (in-memory is acceptable on serverless; document the limit).
+- Audit-log: failed logins, lockouts, role changes, user deactivation, moderation, claim decisions, handover, settings changes, password resets (REQ-SEC-08, REQ-ADMIN-07).
+- Users can only read or change records they own unless the role allows it (REQ-SEC-05). Write a test for it.
+
+---
+
+## 10. FRONTEND
+
+### 10.1 Landing page (`public/index.html`)
+Implement the **entire Findwell design prompt** with the overrides from section 3. It must be a single page with inline-able CSS and vanilla JS (it may be split into `css/landing.css` and `js/landing.js`). Reproduce the pixel-icon morph, the plane flight, the card fan, scatter, pile and wheel with staggered inertia, the gated sky panel with the scrubbed video, the camera yaw and zoom into the lens, the manifesto track with stickers, the footer, the mobile layout and the reduced-motion layout. The 12 cards link to `/app#/search?q=<item>`. Use `requestAnimationFrame` with frame-rate independent smoothing as specified, pause all animation work when the tab is hidden, and test at 1440×900, 1920×1080, 1366×768, 768×1024, 375×812 and 320×568: no horizontal scroll, nothing clipped, every control reachable.
+
+### 10.2 Auth pages
+`login.html` and `register.html` with the brand video panel (override 6), inline field validation, show/hide password, strength meter, "Remember me" (cookie lifetime), error shake animation, loading state on the button, and redirect to `next`. Registration collects name, email, password, confirm password, department (optional), phone (optional).
+
+### 10.3 Application shell (`public/app.html`, hash router)
+Layout: left sidebar on desktop (collapses to a bottom tab bar on mobile), top bar with global search, notification bell, theme toggle, user menu. Pastel Findwell look using DESIGN_SPEC tokens (canvas `#F1ECEA`, ink `#1F2430`, Inter), glass chips, soft shadows, rounded 12–16 px radii, a dark theme (admin defaults to dark `#12141B` surfaces). Page transitions (fade + 8 px rise, 180 ms), skeleton loaders, toasts (aria-live), empty states using the sticker illustrations, and a cheerful confetti burst (canvas, 1.2 s, disabled for reduced motion) when an item is marked returned.
+
+Routes (all behind login, role-aware navigation):
+1. `#/dashboard` — greeting with the blurred brand poster header, four KPI cards (my active lost, my active found, pending claims, unread notifications) with count-up, "Possible matches for you" strip (cards from the video's aesthetic), recent activity timeline, quick actions (Report Lost, Report Found, Search).
+2. `#/report/lost` and `#/report/found` — stepper form (Details → Where and when → Photo → Review). Fields: item name, category (icon chips), description (counter), date (not in the future, default today), location (autocomplete from known campus locations, free text allowed), optional image (drag-and-drop, preview, client-side resize to max 1280 px and re-encode to under 1 MB, camera capture on mobile through `accept="image/*" capture`), for found items an optional private "hidden detail for verification" field with an explanation that only staff can see it. Live validation next to each field. After submit: success screen with the new report, its status, and instantly shown possible matches.
+3. `#/search` — keyword box, filter bar (type toggle Lost/Found/All, category chips, location, date range, status), sort, grid/list toggle, pagination or infinite scroll, URL-synced filters, result cards (image or illustrated placeholder, status pill, place and time), the exact empty-state message "No records match your search" with suggestions and a "Report it instead" button (REQ-SEARCH-05), and a keyboard shortcut `/` to focus search.
+4. `#/item/:id` — gallery with lightbox, all fields, status timeline, owner's actions (edit and delete while active), "Possible matches" panel for lost reports (score ring, reasons, dismiss), "Claim this item" button for found items, "Report inappropriate" (flag) for others, share-link copy button.
+5. `#/mine` — my reports in tabs (Lost, Found), status chips, edit, delete (confirm dialog), view matches.
+6. `#/claims` — my claims with status stepper (Submitted → Under review → Approved → Collected). Staff see the review queue instead (next item).
+7. `#/staff/claims` (security and admin) — queue with filters, a detail drawer with side-by-side comparison of the claim text and the found item (including hidden detail), approve/reject (note required), handover form (collector name, ID checked tick, note) and a printable **handover slip** (`window.print()` with a print stylesheet).
+8. `#/notifications` — list, filters (all/unread/type), mark read, deep links to the related record.
+9. `#/profile` — edit name, phone, department; change password; list active session info; delete my reports shortcut.
+10. `#/admin` (admin only) — tabs: **Overview** (KPI cards, recovery rate, claims funnel, 14-day trend line and category donut, drawn as inline SVG with animation), **Users** (search, role change, activate/deactivate, create staff, reset password), **Reports** (all items, filters, remove/restore/moderate, bulk select), **Flags** (moderation queue), **Claims** (full queue), **Audit log** (filters, pagination, CSV export), **Settings** (matching weights and threshold, retention days, demo reset when in demo mode), **Export** (CSV of items and claims).
+
+### 10.4 Extra quality features (include as many as time allows after P0, in this order)
+Command palette (`Ctrl/Cmd + K`: jump to pages, search items, switch theme); keyboard shortcuts (`/`, `g d`, `n l` new lost, `n f` new found); saved searches with an "alert me" toggle that creates in-app notifications when a new item matches; recently viewed items; "similar items" row on item pages; printable report poster ("Lost item" flyer with the photo and contact through the portal); PWA manifest and offline-friendly shell; installable icons; Open Graph and Twitter meta using `poster-end.jpg`; 404 page with the sticker art; accessibility pass (AA contrast on pastel backgrounds, focus rings, labels, aria-live toasts, skip link, reduced-motion support); multi-language readiness (all UI strings in one `strings.js`).
+
+---
+
+## 11. TESTING AND QUALITY GATES
+
+- `tests/test_smoke.py` with pytest and FastAPI TestClient on SQLite: register → login → create lost → create found (matching fires and notifies) → claim → approve → return → statuses and notifications correct; role guard tests (user cannot reach admin or staff endpoints, cannot edit another user's item); duplicate email rejected; invalid payload rejected with field errors; idempotency key returns the same record; image validation rejects a non-image.
+- `scripts/smoke.sh <base-url>`: curls `/`, `/login`, `/api/health`, `/api/search`, and a login with the demo user, and prints PASS/FAIL per check.
+- Lint and format with `ruff` if available. No console errors on any page. Lighthouse-style sanity: landing page loads its first paint without waiting for video; `loading="lazy"` for below-the-fold images; `preload="metadata"` for the auth video.
+- Verify performance: search and common endpoints respond in under 3 s on the deployed site (REQ-PERF-01/02). Record the measured numbers in the final report.
+
+---
+
+## 12. GITHUB AND VERCEL DELIVERY (mandatory, in this order)
+
+1. **Create the repository** `findwell-lost-and-found` under my GitHub account (private if I did not say otherwise; if I provided an existing repo, use it). Initialise with the structure above. Commit early and often with conventional commit messages (`feat:`, `fix:`, `docs:`, `chore:`), at least one commit per milestone: scaffold, backend core, frontend app, landing page, polish, docs. Push to `main`. Never commit `.env`, tokens, `node_modules`, `__pycache__` or the SQLite file.
+2. **README.md** must contain: project name and one-paragraph pitch, screenshots placeholders, feature list, tech stack, architecture diagram (ASCII or Mermaid), local run steps (`python -m venv`, `pip install -r requirements.txt`, `uvicorn backend.main:app --reload`, open `public/index.html` via the dev server), environment variables table, deployment steps for Vercel, demo accounts (marked demo only), requirement coverage summary, team (Kushagra Gaikwad, Love Pandey, Kunal Yadav; Medicaps University, B.Tech CSE 5th semester, section 5J), and licence.
+3. **Create the Vercel project** linked to that GitHub repository (so every push to `main` deploys automatically), framework preset "Other", root directory the repo root. Set all environment variables from section 5.5 for Production and Preview. If a MySQL URL was provided, set `DATABASE_URL`; otherwise deploy in demo mode and say so. Generate `JWT_SECRET` yourself.
+4. **Deploy to production**, wait for the build, then run `scripts/smoke.sh` against the production URL and fix failures. Confirm that `/`, `/login`, `/register`, `/app`, `/api/health` and `/api/docs` respond correctly and that a demo login works end to end on the live site.
+5. **Fallbacks, never stall:**
+   - No GitHub access or push rejected: finish the whole project locally, produce a ready-to-push zip and the exact git commands, and say so first in the report.
+   - No Vercel access or deployment rejected: provide the exact `vercel` CLI commands and the dashboard steps; make sure the project builds locally.
+   - The Vercel Python build fails twice: simplify (remove optional heavy imports such as Pillow behind a lazy import, lower the Python version to one Vercel supports, re-check the `api/index.py` entry point) and retry once more. Record what you changed in `DECISIONS.md`.
+   - MySQL unreachable: the app falls back to demo mode and the health endpoint says so.
+6. **Final report (your last message, plain text, under 40 lines):** GitHub repo URL; Vercel production URL; demo credentials (admin, security, user); which database is connected; list of features completed; list of features skipped; requirement coverage counts from the traceability file (Done / Partial / Not done); test results actually run; measured response times; known issues; total elapsed time. Do not include any secret other than the demo credentials.
+
+---
+
+## 13. DESIGN AND COPY RULES
+
+- Visual language: dawn-sky pastels (peach `#DDAD95`, lavender `#B0AEC6`, ice `#BAD9E6`, sand `#EBC9AE`, mint `#BFD8CB`), warm shell-pink canvas `#F1ECEA`, ink `#1F2430`, rounded clay-like 3D objects, painterly soft clouds, cream four-point sparkles `#F4E3D3`, generous whitespace, Inter weight 500 with headlines at 560 and tight tracking.
+- Status colours everywhere: **Lost** peach `#DDAD95`, **Found** ice `#BAD9E6`, **Returned** mint `#BFD8CB`, **Pending** sand `#EBC9AE`, **Rejected/Removed** rose `#BF9FA5`.
+- Motion: use the brand motion idea (scattered → ordered). Cards and list items enter with a short staggered rise; counters count up; the wheel and the scrubbed video are the hero moments. All durations 150–600 ms, ease-out cubic; always honour `prefers-reduced-motion`.
+- Copy: friendly, short, honest. Use "possible match", "claim", "verified by staff", "handover". Never "guaranteed", "proof of ownership" or "we found your owner".
+- Footer credit: "Findwell · Lost and Found System v1.0 · Medicaps University · B.Tech CSE, 5th Semester · Section 5J · Built by Kushagra Gaikwad, Love Pandey and Kunal Yadav".
+
+---
+
+## 14. EXECUTION PLAN AND PRIORITIES (follow this order strictly)
+
+**Minute 0–3 — Setup.** Read inputs, create the repo skeleton, write `DECISIONS.md`, `.gitignore`, `.env.example`, `requirements.txt`, `vercel.json`. Copy media files into `public/media`.
+
+**Minute 3–10 — P0 backend.** Models, DB init with SQLite fallback and MySQL support, auth with cookies, items CRUD with images, search, matching, claims, notifications, admin endpoints, audit log, health endpoint, seed data.
+
+**Minute 10–16 — P0 frontend.** `app.html` shell, router, API client, login and register pages, dashboard, report forms, search, item detail, my reports, claims, notifications, staff queue, admin overview and users. Toasts, skeletons, validation messages.
+
+**Minute 16–20 — FIRST DEPLOY (milestone).** Push to GitHub, create the Vercel project, set env vars, deploy, run the smoke script. Fix only blocking issues. A minimal landing page (hero + footer links) must exist at this point.
+
+**Minute 20–27 — P1 landing page and polish.** Pass 1 of the Findwell landing page (hero morph, card wheel, scrubbed sky video, camera zoom, footer), then pass 2 (manifesto, stickers, chips). Admin charts, audit log, settings, flags, handover slip, dark mode, confetti.
+
+**Minute 27–30 — Lock down.** Traceability file, README, API docs, user guide, tests that you can actually run, final redeploy, smoke test on production, final report. **Stop at minute 30.**
+
+**P2 (only if everything above is green and time remains):** command palette, saved searches with alerts, PWA, printable posters, similar items, bulk admin actions, CSV exports.
+
+When in doubt, choose the option that keeps the deployed site working, and never remove a requirement from section 4 to save time on an extra. Begin now.
+

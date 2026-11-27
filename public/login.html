@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in — Findwell | Medicaps University</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+  </head>
+  <body>
+    <div class="auth-shell">
+      <div class="auth-left">
+        <a href="/" class="auth-brand">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M24 2c-7.5 0-13.5 5.9-13.5 13.2C10.5 25 24 40 24 40s13.5-15 13.5-24.8C37.5 7.9 31.5 2 24 2z M24 9.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/>
+            <path d="M12 45c4-2.2 8-2.2 12 0s8 2.2 12 0" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+          <span>Findwell</span>
+        </a>
+
+        <main class="auth-card">
+          <h1 class="auth-title">Welcome back</h1>
+          <p class="auth-sub">Sign in to report lost or found items, review possible matches, and track claims.</p>
+
+          <form id="login-form" class="auth-form" novalidate>
+            <div id="form-err" class="auth-banner-err" role="alert" hidden></div>
+
+            <div class="form-field">
+              <label for="email">Institutional email</label>
+              <input id="email" name="email" type="email" class="form-input" placeholder="you@medicaps.ac.in" autocomplete="email" required />
+              <div id="err-email" class="field-error" hidden></div>
+            </div>
+
+            <div class="form-field">
+              <label for="password">Password</label>
+              <div class="input-wrap">
+                <input id="password" name="password" type="password" class="form-input" placeholder="Enter your password" autocomplete="current-password" required style="padding-right: 64px" />
+                <button type="button" id="toggle-pwd" class="pwd-toggle" aria-label="Show password">Show</button>
+              </div>
+              <div id="err-password" class="field-error" hidden></div>
+            </div>
+
+            <div class="auth-opts">
+              <label class="auth-check">
+                <input type="checkbox" id="remember" name="remember" />
+                <span>Remember me for 7 days</span>
+              </label>
+              <a href="/app#/search" style="font-weight: 500">Browse public items</a>
+            </div>
+
+            <button type="submit" id="submit-btn" class="auth-submit">Sign in</button>
+          </form>
+
+          <div class="demo-box">
+            <div class="demo-box-title">Demo accounts (for preview testing)</div>
+            <div class="demo-btns">
+              <button type="button" class="demo-btn" data-email="kushagra@medicaps.ac.in">Student (Kushagra)</button>
+              <button type="button" class="demo-btn" data-email="security@medicaps.ac.in">Security Staff</button>
+              <button type="button" class="demo-btn" data-email="admin@medicaps.ac.in">Administrator</button>
+            </div>
+          </div>
+
+          <p class="auth-switch">
+            New to Findwell? <a id="to-register" href="/register">Create an account</a>
+          </p>
+        </main>
+
+        <div class="auth-foot">Medicaps University · Lost and Found System v1.0</div>
+      </div>
+
+      <aside class="auth-right" aria-hidden="true">
+        <div class="auth-media-frame">
+          <video class="auth-video" src="/media/hero.mp4" poster="/media/poster-start.jpg" autoplay muted playsinline preload="metadata"></video>
+          <div class="auth-chip">
+            Lost to Found
+            <span>Medicaps University campus portal</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module">
+      import { api } from '/js/api.js';
+      import { completeAuthTransition } from '/js/auth-bootstrap.js';
+
+      const params = new URLSearchParams(window.location.search);
+      const nextHash = params.get('next') || '';
+      if (nextHash) {
+        document.getElementById('to-register').href = `/register?next=${encodeURIComponent(nextHash)}`;
+      }
+
+      const form = document.getElementById('login-form');
+      const emailInput = document.getElementById('email');
+      const pwdInput = document.getElementById('password');
+      const toggleBtn = document.getElementById('toggle-pwd');
+      const submitBtn = document.getElementById('submit-btn');
+      const formErr = document.getElementById('form-err');
+      const errEmail = document.getElementById('err-email');
+      const errPwd = document.getElementById('err-password');
+
+      function showFieldError(el, msg) {
+        el.textContent = msg;
+        el.hidden = !msg;
+      }
+
+      function clearErrors() {
+        formErr.hidden = true;
+        showFieldError(errEmail, '');
+        showFieldError(errPwd, '');
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        const show = pwdInput.type === 'password';
+        pwdInput.type = show ? 'text' : 'password';
+        toggleBtn.textContent = show ? 'Hide' : 'Show';
+      });
+
+      emailInput.addEventListener('input', () => showFieldError(errEmail, ''));
+      pwdInput.addEventListener('input', () => showFieldError(errPwd, ''));
+
+      document.querySelectorAll('.demo-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          clearErrors();
+          emailInput.value = btn.getAttribute('data-email');
+          pwdInput.value = 'Findwell@123';
+        });
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearErrors();
+
+        const email = emailInput.value.trim();
+        const password = pwdInput.value;
+        let bad = false;
+        if (!email || !email.includes('@')) {
+          showFieldError(errEmail, 'Enter a valid email address.');
+          bad = true;
+        }
+        if (!password) {
+          showFieldError(errPwd, 'Enter your password.');
+          bad = true;
+        }
+        if (bad) {
+          form.classList.remove('is-shaking');
+          void form.offsetWidth;
+          form.classList.add('is-shaking');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in...';
+        try {
+          const data = await api.post('/api/auth/login', {
+            email,
+            password,
+            remember_me: document.getElementById('remember').checked,
+          });
+          await completeAuthTransition(data, nextHash);
+        } catch (err) {
+          formErr.textContent = err.message || 'Sign in failed.';
+          formErr.hidden = false;
+          if (err.fields?.email) showFieldError(errEmail, err.fields.email);
+          if (err.fields?.password) showFieldError(errPwd, err.fields.password);
+          form.classList.remove('is-shaking');
+          void form.offsetWidth;
+          form.classList.add('is-shaking');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign in';
+        }
+      });
+    </script>
+  </body>
+</html>

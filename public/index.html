@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Findwell — Lost to Found | Medicaps University</title>
+    <meta name="description" content="The campus lost &amp; found for Medicaps University. Report, match, claim, verify, and return lost property." />
+    <meta property="og:title" content="Findwell — Lost to Found" />
+    <meta property="og:description" content="The campus lost &amp; found for Medicaps University." />
+    <meta property="og:image" content="/media/poster-end.jpg" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/landing.css" />
+  </head>
+  <body>
+    <nav class="fw-nav" aria-label="Primary navigation">
+      <a href="#story" id="fw-logo" class="fw-logo" data-jump="top" aria-label="Findwell home">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M24 2c-7.5 0-13.5 5.9-13.5 13.2C10.5 25 24 40 24 40s13.5-15 13.5-24.8C37.5 7.9 31.5 2 24 2z M24 9.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/>
+          <path d="M12 45c4-2.2 8-2.2 12 0s8 2.2 12 0" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>
+        <span>Findwell</span>
+      </a>
+
+      <div class="fw-nav-links">
+        <a href="#story" class="fw-nav-link is-current" data-jump="top">Home</a>
+        <a href="#sky" class="fw-nav-link" data-jump="sky">How it works</a>
+        <a href="/app#/search?type=lost" class="fw-nav-link">Lost</a>
+        <a href="/app#/search?type=found" class="fw-nav-link">Found</a>
+        <a href="/app#/claims" class="fw-nav-link">Claims</a>
+        <a href="#join" class="fw-nav-link" data-jump="join">Contact</a>
+      </div>
+
+      <a href="/app#/report" id="fw-nav-cta" class="fw-nav-cta">
+        <span id="fw-nav-cta-text">Report an Item</span>
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </nav>
+
+    <main>
+      <section id="story">
+        <header id="fw-hero" class="fw-hero">
+          <div id="fw-hero-holder" class="fw-hero-holder" role="heading" aria-level="1" aria-label="Lost to Found">
+            <div id="fw-hero-group" class="fw-hero-group">
+              <div id="fw-hero-words" class="fw-hero-words" aria-hidden="true"></div>
+              <div id="fw-hero-icons" class="fw-hero-icons" aria-hidden="true"></div>
+            </div>
+            <p id="fw-hero-sub" class="fw-hero-sub">The campus lost &amp; found for Medicaps University.</p>
+          </div>
+          <div id="fw-plane" class="fw-plane" aria-hidden="true"></div>
+        </header>
+
+        <div class="fw-stage">
+          <div id="fw-process" class="fw-process">
+            <h2 class="fw-process-h">
+              <span class="fw-process-line">
+                <span class="fw-pw m">From</span> <span class="fw-pw">lost</span>
+                <span id="fw-process-chip" class="fw-chip" aria-hidden="true"></span>
+                <span class="fw-pw m">to</span> <span class="fw-pw">found</span>
+              </span>
+              <span class="fw-process-line">
+                <span class="fw-pw">returned</span> <span class="fw-pw m">through</span>
+                <span class="fw-pw">verified</span> <span class="fw-pw">claims</span>
+              </span>
+            </h2>
+            <p id="fw-process-sub" class="fw-process-sub">Report, match, claim and collect, all in one place.</p>
+            <a href="/app#/search?type=found" id="fw-process-cta" class="fw-process-cta">
+              <span>Browse Found Items</span>
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <div id="fw-legend" class="fw-legend" aria-label="Item statuses">
+              <span class="fw-legend-item"><span class="fw-legend-dot" style="background: var(--peach)"></span>Lost</span>
+              <span class="fw-legend-item"><span class="fw-legend-dot" style="background: var(--ice)"></span>Found</span>
+              <span class="fw-legend-item"><span class="fw-legend-dot" style="background: var(--mint)"></span>Returned</span>
+            </div>
+          </div>
+
+          <div id="fw-cards" class="fw-cards" aria-label="Recent campus lost and found items"></div>
+
+          <div id="fw-sky" class="fw-sky">
+            <img id="fw-sky-backdrop" class="fw-sky-backdrop" src="/media/poster-start.jpg" alt="" aria-hidden="true" />
+            <video id="fw-sky-video" class="fw-sky-video" src="/media/hero-scrub.mp4" poster="/media/poster-start.jpg" muted playsinline preload="auto"></video>
+            <div class="fw-sky-veil" aria-hidden="true"></div>
+
+            <div class="fw-sky-word-tl">
+              <span class="fw-sw g">Not</span> <span class="fw-sw g">just</span> <span class="fw-sw">reports</span>
+            </div>
+            <div class="fw-sky-word-tr">
+              <span class="fw-sw">Real</span> <span class="fw-sw g">items</span>
+              <span class="fw-sw g">that</span> <span class="fw-sw">return</span>
+            </div>
+
+            <div id="fw-chip-1" class="fw-notif-chip fw-chip-1">
+              <span class="fw-notif-dot" style="background: var(--ice)"></span>
+              <div>
+                <div class="fw-notif-title">Possible match found</div>
+                <div class="fw-notif-sub">Black wallet · Library</div>
+              </div>
+            </div>
+            <div id="fw-chip-2" class="fw-notif-chip fw-chip-2">
+              <span class="fw-notif-dot" style="background: var(--peach)"></span>
+              <div>
+                <div class="fw-notif-title">Claim approved</div>
+                <div class="fw-notif-sub">Collect from the security desk</div>
+              </div>
+            </div>
+            <div id="fw-chip-3" class="fw-notif-chip fw-chip-3">
+              <span class="fw-notif-dot" style="background: var(--mint)"></span>
+              <div>
+                <div class="fw-notif-title">Item returned</div>
+                <div class="fw-notif-sub">Thanks for helping</div>
+              </div>
+            </div>
+
+            <div id="fw-cam-wrap" class="fw-cam-wrap" aria-hidden="true">
+              <div id="fw-cam-inner" class="fw-cam-inner"></div>
+            </div>
+          </div>
+
+          <div id="fw-blackout" class="fw-blackout" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section id="manifesto" aria-label="How Findwell works">
+        <div class="fw-man-stage">
+          <div id="fw-man-track" class="fw-man-track">
+            <div class="fw-man-intro">
+              <span class="fw-man-tag-sm" style="background: var(--sky2); top: -0.95em; left: 0; transform: rotate(-6deg)">campus lost &amp; found</span>
+              <span class="fw-man-tag-sm" style="background: var(--sand); top: -1.1em; left: 3.4em; transform: rotate(-4deg)">Medicaps University</span>
+              <div class="fw-man-intro-row">
+                <span class="fw-man-w fw-man-g">Reuniting</span>
+                <span class="fw-man-w">people</span>
+              </div>
+              <div class="fw-man-intro-row">
+                <span class="fw-man-w">with</span>
+                <span class="fw-man-w">what</span>
+                <span class="fw-man-w">they</span>
+                <span class="fw-man-w fw-man-g">lost.</span>
+              </div>
+              <span class="fw-man-tag-sm" style="background: var(--ice); bottom: -1em; left: 0.6em; transform: rotate(4deg)">block to block</span>
+            </div>
+
+            <span class="fw-man-pop" data-sticker="key" data-rot="-12" style="width: 1.25em; height: 1.25em"></span>
+            <span class="fw-man-w fw-man-g">Reporting</span>
+
+            <div class="fw-man-stack">
+              <span class="fw-man-tag-lg" style="background: var(--peach); transform: rotate(-8deg)">
+                lost
+                <span class="fw-man-tag-dot" aria-hidden="true"></span>
+              </span>
+              <span class="fw-man-tag-sm" style="position: static; background: var(--lavender); transform: rotate(6deg)">and found</span>
+            </div>
+
+            <span class="fw-man-w fw-man-g">items</span>
+            <span class="fw-man-w">instantly.</span>
+
+            <span class="fw-sparkle" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z"/></svg>
+            </span>
+            <span class="fw-man-pop" data-sticker="pearl" data-rot="0" style="width: 0.8em; height: 0.8em"></span>
+
+            <span class="fw-man-w">Every</span>
+            <span class="fw-man-w">item</span>
+            <span class="fw-man-w fw-man-g">–</span>
+            <span class="fw-man-w fw-man-g">is</span>
+            <span class="fw-man-w fw-man-g">a</span>
+
+            <span class="fw-man-tag-lg" style="background: var(--sky2); transform: rotate(-8deg)">story</span>
+            <span class="fw-man-pop" data-sticker="key" data-rot="10" style="width: 1.05em; height: 1.05em"></span>
+            <span class="fw-man-pop" data-sticker="pearl" data-rot="0" style="width: 0.5em; height: 0.5em"></span>
+            <span class="fw-sparkle" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z"/></svg>
+            </span>
+            <span class="fw-man-tag-lg" style="background: var(--lavender); transform: rotate(3deg)">waiting</span>
+
+            <span class="fw-man-w fw-man-g">and</span>
+            <span class="fw-man-w fw-man-g">a</span>
+            <span class="fw-man-tag-lg" style="background: var(--ice); transform: rotate(-10deg)">match</span>
+            <span class="fw-man-pop" data-sticker="tag" data-rot="-8" style="width: 1.05em; height: 1.05em"></span>
+
+            <span class="fw-man-w">away</span>
+            <span class="fw-man-w">from</span>
+            <span class="fw-man-w">home,</span>
+            <span class="fw-man-w">matched</span>
+            <span class="fw-man-w">by</span>
+            <span class="fw-man-w">rules,</span>
+            <span class="fw-man-w">verified</span>
+            <span class="fw-man-w">by</span>
+            <span class="fw-man-w fw-man-g">people,</span>
+            <span class="fw-man-w fw-man-g">and</span>
+            <span class="fw-man-w">returned</span>
+            <span class="fw-man-w fw-man-g">with</span>
+            <span class="fw-man-w fw-man-g">care.</span>
+
+            <div class="fw-man-spacer" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="join">
+      <div class="fw-join-center">
+        <h2 class="fw-join-h">
+          <span class="fw-join-line">
+            <span class="fw-man-w">Lost</span>
+            <span class="fw-man-w">something?</span>
+            <span class="fw-man-pop" data-sticker="key" data-rot="-12" style="width: 1em; height: 1em"></span>
+          </span>
+          <span class="fw-join-line is-grey">
+            <span class="fw-man-w">Found</span>
+            <span class="fw-man-w">something?</span>
+            <span class="fw-man-pop" data-sticker="pearl" data-rot="0" style="width: 0.7em; height: 0.7em"></span>
+          </span>
+        </h2>
+
+        <div class="fw-join-btns">
+          <a href="/app#/report/lost" class="fw-join-btn lost">Report Lost Item</a>
+          <a href="/app#/report/found" class="fw-join-btn found">Report Found Item</a>
+        </div>
+
+        <form id="fw-footer-search" class="fw-join-search" method="get" action="/app">
+          <input type="hidden" id="fw-search-cat" name="category" value="" />
+          <div class="fw-search-pill">
+            <label for="fw-search-q" class="sr-only">Search campus lost and found items</label>
+            <input id="fw-search-q" name="q" type="search" placeholder="Search by keyword, e.g. black wallet" autocomplete="off" />
+            <button type="submit" class="fw-search-go" aria-label="Search items">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2"/>
+                <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="fw-cat-chips" role="group" aria-label="Filter by category">
+            <button type="button" class="fw-cat-chip" data-cat="Electronics" aria-pressed="false">Electronics</button>
+            <button type="button" class="fw-cat-chip" data-cat="Documents" aria-pressed="false">Documents</button>
+            <button type="button" class="fw-cat-chip" data-cat="Accessories" aria-pressed="false">Accessories</button>
+            <button type="button" class="fw-cat-chip" data-cat="Others" aria-pressed="false">Others</button>
+          </div>
+        </form>
+
+        <p class="fw-trust-note">
+          Findwell suggests possible matches using simple rules. Ownership is always verified by authorized staff before handover.
+        </p>
+      </div>
+
+      <div class="fw-footer-bar">
+        <div>Findwell · Lost and Found System v1.0</div>
+        <div>Medicaps University · B.Tech CSE, 5th Semester · Section 5J</div>
+        <div>Built by Kushagra Gaikwad, Love Pandey and Kunal Yadav</div>
+        <div class="fw-footer-links">
+          <a href="/login">Login</a>
+          <a href="/register">Register</a>
+          <a href="/app#/admin">Admin</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/js/landing.js"></script>
+  </body>
+</html>

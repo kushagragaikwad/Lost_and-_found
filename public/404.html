@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found — Findwell</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <style>
+      .notfound-wrap {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 20px;
+        text-align: center;
+      }
+      .notfound-art {
+        width: 112px;
+        height: 112px;
+        margin-bottom: 20px;
+      }
+      .notfound-title {
+        font-size: clamp(28px, 4vw, 44px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin: 0 0 10px;
+      }
+      .notfound-sub {
+        color: var(--sub);
+        max-width: 420px;
+        margin: 0 0 24px;
+      }
+      .notfound-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .btn-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        background: #0A0B0F;
+        color: #FFFFFF;
+        transition: background-color 150ms ease, transform 150ms ease;
+      }
+      .btn-pill:hover {
+        background: var(--cta-hover);
+        transform: translateY(-1px);
+      }
+      .btn-pill.alt {
+        background: var(--peach);
+        color: #161922;
+      }
+      .btn-pill.alt:hover {
+        filter: brightness(1.03);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="notfound-wrap">
+      <div class="notfound-art" id="sticker-slot"></div>
+      <h1 class="notfound-title">This page went missing.</h1>
+      <p class="notfound-sub">We couldn't find the route you asked for. Head back to Findwell home or search active campus reports.</p>
+      <div class="notfound-actions">
+        <a class="btn-pill" href="/">Back to Findwell</a>
+        <a class="btn-pill alt" href="/app#/search">Search Items</a>
+      </div>
+    </main>
+    <script type="module">
+      import { getStickerSvg } from '/js/illustrations.js';
+      document.getElementById('sticker-slot').innerHTML = getStickerSvg('tag');
+    </script>
+  </body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register — Findwell | Medicaps University</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+  </head>
+  <body>
+    <div class="auth-shell">
+      <div class="auth-left">
+        <a href="/" class="auth-brand">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M24 2c-7.5 0-13.5 5.9-13.5 13.2C10.5 25 24 40 24 40s13.5-15 13.5-24.8C37.5 7.9 31.5 2 24 2z M24 9.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/>
+            <path d="M12 45c4-2.2 8-2.2 12 0s8 2.2 12 0" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+          <span>Findwell</span>
+        </a>
+
+        <main class="auth-card">
+          <h1 class="auth-title">Create your account</h1>
+          <p class="auth-sub">Register as a Medicaps University student, faculty, or staff member.</p>
+
+          <form id="register-form" class="auth-form" novalidate>
+            <div id="form-err" class="auth-banner-err" role="alert" hidden></div>
+
+            <div class="form-field">
+              <label for="name">Full name</label>
+              <input id="name" name="name" type="text" class="form-input" placeholder="e.g. Aarav Sharma" autocomplete="name" required />
+              <div id="err-name" class="field-error" hidden></div>
+            </div>
+
+            <div class="form-field">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" class="form-input" placeholder="you@medicaps.ac.in" autocomplete="email" required />
+              <div id="err-email" class="field-error" hidden></div>
+            </div>
+
+            <div class="auth-row-2">
+              <div class="form-field">
+                <label for="department">Department (optional)</label>
+                <input id="department" name="department" type="text" class="form-input" placeholder="B.Tech CSE" />
+              </div>
+              <div class="form-field">
+                <label for="phone">Phone (optional)</label>
+                <input id="phone" name="phone" type="tel" class="form-input" placeholder="+91 98..." />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="password">Password</label>
+              <div class="input-wrap">
+                <input id="password" name="password" type="password" class="form-input" placeholder="Min. 8 chars, letters &amp; numbers" autocomplete="new-password" required style="padding-right: 64px" />
+                <button type="button" id="toggle-pwd" class="pwd-toggle" aria-label="Show password">Show</button>
+              </div>
+              <div class="strength-bar">
+                <div class="strength-track"><div id="strength-fill" class="strength-fill"></div></div>
+                <span id="strength-label">Weak</span>
+              </div>
+              <div id="err-password" class="field-error" hidden></div>
+            </div>
+
+            <div class="form-field">
+              <label for="confirm">Confirm password</label>
+              <div class="input-wrap">
+                <input id="confirm" name="confirm" type="password" class="form-input" placeholder="Repeat password" autocomplete="new-password" required style="padding-right: 64px" />
+                <button type="button" id="toggle-confirm" class="pwd-toggle" aria-label="Show confirm password">Show</button>
+              </div>
+              <div id="err-confirm" class="field-error" hidden></div>
+            </div>
+
+            <button type="submit" id="submit-btn" class="auth-submit">Create account</button>
+          </form>
+
+          <p class="auth-switch">
+            Already have an account? <a id="to-login" href="/login">Sign in</a>
+          </p>
+        </main>
+
+        <div class="auth-foot">Medicaps University · Lost and Found System v1.0</div>
+      </div>
+
+      <aside class="auth-right" aria-hidden="true">
+        <div class="auth-media-frame">
+          <video class="auth-video" src="/media/hero.mp4" poster="/media/poster-start.jpg" autoplay muted playsinline preload="metadata"></video>
+          <div class="auth-chip">
+            Lost to Found
+            <span>Verified campus handover</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module">
+      import { api } from '/js/api.js';
+      import { completeAuthTransition } from '/js/auth-bootstrap.js';
+
+      const params = new URLSearchParams(window.location.search);
+      const nextHash = params.get('next') || '';
+      if (nextHash) {
+        document.getElementById('to-login').href = `/login?next=${encodeURIComponent(nextHash)}`;
+      }
+
+      const form = document.getElementById('register-form');
+      const pwdInput = document.getElementById('password');
+      const confirmInput = document.getElementById('confirm');
+      const strengthFill = document.getElementById('strength-fill');
+      const strengthLabel = document.getElementById('strength-label');
+      const submitBtn = document.getElementById('submit-btn');
+      const formErr = document.getElementById('form-err');
+
+      document.getElementById('toggle-pwd').addEventListener('click', (e) => {
+        const show = pwdInput.type === 'password';
+        pwdInput.type = show ? 'text' : 'password';
+        e.currentTarget.textContent = show ? 'Hide' : 'Show';
+      });
+      document.getElementById('toggle-confirm').addEventListener('click', (e) => {
+        const show = confirmInput.type === 'password';
+        confirmInput.type = show ? 'text' : 'password';
+        e.currentTarget.textContent = show ? 'Hide' : 'Show';
+      });
+
+      function showErr(id, msg) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.hidden = !msg;
+      }
+
+      document.getElementById('name').addEventListener('input', () => showErr('err-name', ''));
+      document.getElementById('email').addEventListener('input', () => showErr('err-email', ''));
+      confirmInput.addEventListener('input', () => showErr('err-confirm', ''));
+
+      pwdInput.addEventListener('input', () => {
+        showErr('err-password', '');
+        const v = pwdInput.value;
+        let score = 0;
+        if (v.length >= 8) score += 25;
+        if (/[a-z]/.test(v) && /[A-Z]/.test(v)) score += 25;
+        if (/[0-9]/.test(v)) score += 25;
+        if (/[^a-zA-Z0-9]/.test(v) || v.length >= 12) score += 25;
+        strengthFill.style.width = `${score}%`;
+        if (score <= 25) {
+          strengthFill.style.background = '#BF9FA5';
+          strengthLabel.textContent = 'Weak';
+        } else if (score <= 50) {
+          strengthFill.style.background = '#DDAD95';
+          strengthLabel.textContent = 'Fair';
+        } else if (score <= 75) {
+          strengthFill.style.background = '#7DA3BB';
+          strengthLabel.textContent = 'Good';
+        } else {
+          strengthFill.style.background = '#87B59C';
+          strengthLabel.textContent = 'Strong';
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formErr.hidden = true;
+        ['err-name', 'err-email', 'err-password', 'err-confirm'].forEach((id) => showErr(id, ''));
+
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const department = document.getElementById('department').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const password = pwdInput.value;
+        const confirm = confirmInput.value;
+
+        let bad = false;
+        if (name.length < 2) {
+          showErr('err-name', 'Enter your full name (at least 2 characters).');
+          bad = true;
+        }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          showErr('err-email', 'Enter a valid email address.');
+          bad = true;
+        }
+        if (password.length < 8 || !/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
+          showErr('err-password', 'At least 8 characters including a letter and a number.');
+          bad = true;
+        }
+        if (password !== confirm) {
+          showErr('err-confirm', 'Passwords do not match.');
+          bad = true;
+        }
+        if (bad) {
+          form.classList.remove('is-shaking');
+          void form.offsetWidth;
+          form.classList.add('is-shaking');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating account...';
+        try {
+          const data = await api.post('/api/auth/register', { name, email, password, department, phone });
+          await completeAuthTransition(data, nextHash);
+        } catch (err) {
+          formErr.textContent = err.message || 'Registration failed.';
+          formErr.hidden = false;
+          if (err.fields?.name) showErr('err-name', err.fields.name);
+          if (err.fields?.email) showErr('err-email', err.fields.email);
+          if (err.fields?.password) showErr('err-password', err.fields.password);
+          form.classList.remove('is-shaking');
+          void form.offsetWidth;
+          form.classList.add('is-shaking');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create account';
+        }
+      });
+    </script>
+  </body>
+</html>

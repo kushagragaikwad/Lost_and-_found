@@ -1,0 +1,16 @@
+{
+  "name": "Findwell — Campus Lost and Found",
+  "short_name": "Findwell",
+  "description": "Campus Lost and Found System for Medicaps University",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#F5F2F0",
+  "theme_color": "#0A0B0F",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
