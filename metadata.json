@@ -1,0 +1,6 @@
+{
+  "name": "Findwell — Lost and Found System",
+  "description": "Campus Lost and Found System for Medicaps University. Report lost or found items, view rule-based possible matches, submit claims for staff verification, and track returns.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
